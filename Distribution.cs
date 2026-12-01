@@ -10,12 +10,19 @@ namespace QueueingCalculator
         Uniform
     }
 
-    // Holds the mean and variance of a time distribution.
-    // The user types only the distribution parameters; the variance is calculated here.
+    // Holds the mean and variance derived from distribution parameters or entered directly.
     public class Distribution
     {
         public double Mean;
         public double Variance;
+
+        public static Distribution FromMoments(double mean, double variance)
+        {
+            Distribution d = new Distribution();
+            d.Mean = mean;
+            d.Variance = variance;
+            return d;
+        }
 
         // Exponential: variance = mean^2
         public static Distribution Exponential(double mean)

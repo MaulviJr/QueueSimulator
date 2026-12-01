@@ -18,6 +18,12 @@
                     <TextBlock x:Name="lblSvcDist" Text="Service time distribution" FontWeight="Bold" />
                     <ComboBox x:Name="cmbSvcDist" Margin="0,5,0,10"
                               SelectionChanged="cmbDist_SelectionChanged" />
+                    <TextBlock x:Name="lblArrInputMode" Text="Arrival input format" FontWeight="Bold" />
+                    <ComboBox x:Name="cmbArrInputMode" Margin="0,5,0,10"
+                              SelectionChanged="cmbInputMode_SelectionChanged" />
+                    <TextBlock x:Name="lblSvcInputMode" Text="Service input format" FontWeight="Bold" />
+                    <ComboBox x:Name="cmbSvcInputMode" Margin="0,5,0,10"
+                              SelectionChanged="cmbInputMode_SelectionChanged" />
                     <Button x:Name="btnMode" Padding="6" Margin="0,0,0,10" Click="btnMode_Click" />
                     <TextBlock x:Name="lblInfo" TextWrapping="Wrap" Margin="0,0,0,15" />
 
@@ -29,6 +35,8 @@
                     <TextBox x:Name="txt3" Margin="0,2,0,8" />
                     <TextBlock x:Name="lbl4" />
                     <TextBox x:Name="txt4" Margin="0,2,0,8" />
+                    <TextBlock x:Name="lbl5" />
+                    <TextBox x:Name="txt5" Margin="0,2,0,8" />
 
                     <Button x:Name="btnCalculate" Content="Calculate" Padding="6"
                             Margin="0,10,0,15" Click="btnCalculate_Click" />

@@ -135,5 +135,52 @@ namespace QueueingCalculator
             BuildAverageCustomer();
             return true;
         }
+
+        public bool MGC(double lambda, double meanService, double varService, int c)
+        {
+            if (lambda <= 0 || meanService <= 0 || varService < 0 || c < 1)
+            {
+                return false;
+            }
+
+            if (!MMc(lambda, 1 / meanService, c))
+            {
+                return false;
+            }
+
+            MeanArrival = 1 / lambda;
+            Ca2 = 1;
+            Cs2 = varService / (meanService * meanService);
+            ApplyVariabilityAdjustment();
+            return true;
+        }
+
+        public bool GGC(double meanArrival, double varArrival, double meanService, double varService, int c)
+        {
+            if (meanArrival <= 0 || varArrival < 0 || meanService <= 0 || varService < 0 || c < 1)
+            {
+                return false;
+            }
+
+            if (!MMc(1 / meanArrival, 1 / meanService, c))
+            {
+                return false;
+            }
+
+            MeanArrival = meanArrival;
+            Ca2 = varArrival / (meanArrival * meanArrival);
+            Cs2 = varService / (meanService * meanService);
+            ApplyVariabilityAdjustment();
+            return true;
+        }
+
+        void ApplyVariabilityAdjustment()
+        {
+            Wq *= (Ca2 + Cs2) / 2;
+            Lq = Lambda * Wq;
+            W = Wq + 1 / Mu;
+            L = Lambda * W;
+            BuildAverageCustomer();
+        }
     }
 }

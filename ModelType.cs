@@ -5,6 +5,8 @@ namespace QueueingCalculator
         MM1,
         MMc,
         MG1,
-        GG1
+        GG1,
+        MGC,
+        GGC,
     }
 }

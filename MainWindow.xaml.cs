@@ -19,6 +19,8 @@ namespace QueueingCalculator
             cmbModel.Items.Add("M/M/c");
             cmbModel.Items.Add("M/G/1");
             cmbModel.Items.Add("G/G/1");
+            cmbModel.Items.Add("M/G/c");
+            cmbModel.Items.Add("G/G/c");
 
             string[] dists = { "Exponential", "Gamma", "Normal", "Uniform" };
             foreach (string d in dists)
@@ -27,8 +29,17 @@ namespace QueueingCalculator
                 cmbSvcDist.Items.Add(d);
             }
 
+            string[] inputModes = { "Distribution parameters", "Mean + variance", "Mean + CV^2" };
+            foreach (string mode in inputModes)
+            {
+                cmbArrInputMode.Items.Add(mode);
+                cmbSvcInputMode.Items.Add(mode);
+            }
+
             cmbArrDist.SelectedIndex = 0;
             cmbSvcDist.SelectedIndex = 1;
+            cmbArrInputMode.SelectedIndex = 0;
+            cmbSvcInputMode.SelectedIndex = 0;
             cmbModel.SelectedIndex = 0;
 
             loading = false;
@@ -49,6 +60,14 @@ namespace QueueingCalculator
             {
                 return ModelType.GG1;
             }
+            if(cmbModel.SelectedIndex == 4)
+            {
+                return ModelType.MGC;
+            }
+            if(cmbModel.SelectedIndex == 5)
+            {
+                return ModelType.GGC;
+            }
             return ModelType.MM1;
         }
 
@@ -67,6 +86,16 @@ namespace QueueingCalculator
                 return DistType.Uniform;
             }
             return DistType.Exponential;
+        }
+
+        ComboBox InputModeFor(string role)
+        {
+            return role == "Arrival" ? cmbArrInputMode : cmbSvcInputMode;
+        }
+
+        int InputFieldCount(DistType type)
+        {
+            return type == DistType.Exponential ? 1 : 2;
         }
 
         void SetField(TextBlock label, TextBox box, string text)
@@ -154,6 +183,16 @@ namespace QueueingCalculator
                     }
                 }
             }
+            else if (InputModeFor(role).SelectedIndex == 1)
+            {
+                list.Add(role + ": mean");
+                list.Add(role + ": variance");
+            }
+            else if (InputModeFor(role).SelectedIndex == 2)
+            {
+                list.Add(role + ": mean");
+                list.Add(role + ": CV^2");
+            }
             else if (type == DistType.Gamma)
             {
                 list.Add(role + ": shape K");
@@ -187,9 +226,16 @@ namespace QueueingCalculator
                 btnMode.Content = "Input mode: Times (E[A], E[S]) - click to switch to Rates";
             }
 
-            // The distribution lists are only needed for M/G/1 (service) and G/G/1 (arrival and service)
-            SetCombo(lblArrDist, cmbArrDist, model == ModelType.GG1);
-            SetCombo(lblSvcDist, cmbSvcDist, model == ModelType.MG1 || model == ModelType.GG1);
+            SetCombo(lblArrDist, cmbArrDist, model == ModelType.GG1 || model == ModelType.GGC);
+            SetCombo(lblSvcDist, cmbSvcDist, model == ModelType.MG1 || model == ModelType.GG1 ||
+                model == ModelType.MGC || model == ModelType.GGC);
+            bool hasGeneralArrivals = model == ModelType.GG1 || model == ModelType.GGC;
+            bool hasGeneralService = model == ModelType.MG1 || model == ModelType.GG1 ||
+                model == ModelType.MGC || model == ModelType.GGC;
+            SetCombo(lblArrInputMode, cmbArrInputMode,
+                hasGeneralArrivals && GetDist(cmbArrDist) != DistType.Exponential);
+            SetCombo(lblSvcInputMode, cmbSvcInputMode,
+                hasGeneralService && GetDist(cmbSvcDist) != DistType.Exponential);
 
             List<string> labels = new List<string>();
 
@@ -208,21 +254,35 @@ namespace QueueingCalculator
             }
             else if (model == ModelType.MG1)
             {
-                lblInfo.Text = "Poisson arrivals, general service. Choose the service distribution and type its parameters. The mean and variance of service are calculated for you.";
+                lblInfo.Text = "Poisson arrivals, general service. For service, choose distribution parameters or enter the mean with variance or CV^2 directly.";
                 labels.AddRange(LabelsFor(DistType.Exponential, "Arrival"));
                 labels.AddRange(LabelsFor(GetDist(cmbSvcDist), "Service"));
             }
-            else
+            else if (model == ModelType.GG1)
             {
-                lblInfo.Text = "General arrivals, general service (Marchal's approximation). Choose a distribution for arrivals and for service. Means and variances are calculated for you. Choosing Exponential gives the M part.";
+                lblInfo.Text = "General arrivals and service (Marchal's approximation). For each non-exponential side, choose distribution parameters or enter the mean with variance or CV^2 directly.";
                 labels.AddRange(LabelsFor(GetDist(cmbArrDist), "Arrival"));
                 labels.AddRange(LabelsFor(GetDist(cmbSvcDist), "Service"));
             }
+            else if (model == ModelType.MGC)
+            {
+                lblInfo.Text = "Poisson arrivals, general service. Choose service distribution parameters or enter its mean with variance or CV^2 directly. Waiting time uses the M/M/c result adjusted by service variability.";
+                labels.AddRange(LabelsFor(DistType.Exponential, "Arrival"));
+                labels.AddRange(LabelsFor(GetDist(cmbSvcDist), "Service"));
+                labels.Add("Number of servers (c), a whole number from 1 to 200");
+            }
+            else if (model == ModelType.GGC)
+            {
+                lblInfo.Text = "General arrivals and service. For each non-exponential side, choose distribution parameters or enter the mean with variance or CV^2 directly. Waiting time uses the M/M/c result adjusted by variability.";
+                labels.AddRange(LabelsFor(GetDist(cmbArrDist), "Arrival"));
+                labels.AddRange(LabelsFor(GetDist(cmbSvcDist), "Service"));
+                labels.Add("Number of servers (c), a whole number from 1 to 200");
+            }
 
-            TextBlock[] lbls = { lbl1, lbl2, lbl3, lbl4 };
-            TextBox[] boxes = { txt1, txt2, txt3, txt4 };
+            TextBlock[] lbls = { lbl1, lbl2, lbl3, lbl4, lbl5 };
+            TextBox[] boxes = { txt1, txt2, txt3, txt4, txt5 };
 
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
                 if (i < labels.Count)
                 {
@@ -240,7 +300,7 @@ namespace QueueingCalculator
         bool ReadDist(DistType type, string role, int start, out Distribution dist)
         {
             dist = null;
-            TextBox[] boxes = { txt1, txt2, txt3, txt4 };
+            TextBox[] boxes = { txt1, txt2, txt3, txt4, txt5 };
             double p1 = 0;
             double p2 = 0;
 
@@ -257,6 +317,29 @@ namespace QueueingCalculator
                     mean = 1 / p1;
                 }
                 dist = Distribution.Exponential(mean);
+                return true;
+            }
+
+            int inputMode = InputModeFor(role).SelectedIndex;
+            if (inputMode == 1 || inputMode == 2)
+            {
+                if (!TryRead(boxes[start], false, out p1) || !TryRead(boxes[start + 1], true, out p2) ||
+                    double.IsNaN(p1) || double.IsInfinity(p1) ||
+                    double.IsNaN(p2) || double.IsInfinity(p2))
+                {
+                    string secondValue = inputMode == 1 ? "variance" : "CV^2";
+                    MessageBox.Show(role + ": mean must be above 0 and " + secondValue + " must be 0 or more.");
+                    return false;
+                }
+
+                double variance = inputMode == 1 ? p2 : p1 * p1 * p2;
+                if (double.IsNaN(variance) || double.IsInfinity(variance))
+                {
+                    MessageBox.Show(role + ": the entered values produce an invalid variance.");
+                    return false;
+                }
+
+                dist = Distribution.FromMoments(p1, variance);
                 return true;
             }
 
@@ -302,6 +385,15 @@ namespace QueueingCalculator
         }
 
         private void cmbDist_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (loading)
+            {
+                return;
+            }
+            ShowFields();
+        }
+
+        private void cmbInputMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (loading)
             {
@@ -393,21 +485,17 @@ namespace QueueingCalculator
                 if (stable)
                 {
                     text += "Service mean E[S]   = " + svc.Mean.ToString("F4") + "\n";
-                    text += "Service variance    = " + svc.Variance.ToString("F4") + "  (calculated)\n";
+                    text += "Service variance    = " + svc.Variance.ToString("F4") + "\n";
                     text += "Service rate (mu)  = " + calc.Mu.ToString("F4") + "\n";
                     text += "Utilization (rho) = " + calc.Rho.ToString("F4") + "\n";
                     text += "Idle proportion    = " + calc.Idle.ToString("F4") + "\n";
                 }
             }
-            else
+            else if (model == ModelType.GG1)
             {
                 DistType arrType = GetDist(cmbArrDist);
                 DistType svcType = GetDist(cmbSvcDist);
-                int arrBoxes = 2;
-                if (arrType == DistType.Exponential)
-                {
-                    arrBoxes = 1;
-                }
+                int arrBoxes = InputFieldCount(arrType);
 
                 if (!ReadDist(arrType, "Arrival", 0, out arr) || !ReadDist(svcType, "Service", arrBoxes, out svc))
                 {
@@ -418,16 +506,92 @@ namespace QueueingCalculator
                 if (stable)
                 {
                     text += "Arrival mean E[A]     = " + arr.Mean.ToString("F4") + "\n";
-                    text += "Arrival variance      = " + arr.Variance.ToString("F4") + "  (calculated)\n";
+                    text += "Arrival variance      = " + arr.Variance.ToString("F4") + "\n";
                     text += "Service mean E[S]     = " + svc.Mean.ToString("F4") + "\n";
-                    text += "Service variance      = " + svc.Variance.ToString("F4") + "  (calculated)\n";
+                    text += "Service variance      = " + svc.Variance.ToString("F4") + "\n";
                     text += "Utilization (rho)     = " + calc.Rho.ToString("F4") + "\n";
                     text += "Idle proportion       = " + calc.Idle.ToString("F4") + "\n";
                     text += "Ca^2                  = " + calc.Ca2.ToString("F4") + "\n";
                     text += "Cs^2                  = " + calc.Cs2.ToString("F4") + "\n";
                 }
             }
+            else if (model == ModelType.MGC)
+            {
+                if (!ReadDist(DistType.Exponential, "Arrival", 0, out arr))
+                {
+                    return;
+                }
 
+                DistType svcType = GetDist(cmbSvcDist);
+                int serviceStart = 1;
+                if (!ReadDist(svcType, "Service", serviceStart, out svc))
+                {
+                    return;
+                }
+
+                int serverIndex = serviceStart + InputFieldCount(svcType);
+                TextBox[] boxes = { txt1, txt2, txt3, txt4, txt5 };
+                int servers;
+                if (!TryReadServers(boxes[serverIndex], out servers))
+                {
+                    MessageBox.Show("The number of servers must be a whole number from 1 to 200.");
+                    return;
+                }
+
+                stable = calc.MGC(1 / arr.Mean, svc.Mean, svc.Variance, servers);
+                if (stable)
+                {
+                    text += "Servers (c)            = " + calc.Servers + "\n";
+                    text += "Service mean E[S]      = " + svc.Mean.ToString("F4") + "\n";
+                    text += "Service variance       = " + svc.Variance.ToString("F4") + "\n";
+                    text += "Service rate (mu)      = " + calc.Mu.ToString("F4") + "\n";
+                    text += "Utilization per server = " + calc.Rho.ToString("F4") + "\n";
+                    text += "Idle proportion        = " + calc.Idle.ToString("F4") + "\n";
+                    text += "M/M/c baseline P0     = " + calc.P0.ToString("F4") + "\n";
+                    text += "M/M/c baseline P(wait)= " + calc.ProbWait.ToString("F4") + "\n";
+                    text += "Ca^2                   = " + calc.Ca2.ToString("F4") + "\n";
+                    text += "Cs^2                   = " + calc.Cs2.ToString("F4") + "\n";
+                }
+            }
+            else if (model == ModelType.GGC)
+            {
+                DistType arrType = GetDist(cmbArrDist);
+                DistType svcType = GetDist(cmbSvcDist);
+                int arrivalFields = InputFieldCount(arrType);
+                int serviceStart = arrivalFields;
+                int serviceFields = InputFieldCount(svcType);
+
+                if (!ReadDist(arrType, "Arrival", 0, out arr) ||
+                    !ReadDist(svcType, "Service", serviceStart, out svc))
+                {
+                    return;
+                }
+
+                int serverIndex = serviceStart + serviceFields;
+                TextBox[] boxes = { txt1, txt2, txt3, txt4, txt5 };
+                int servers;
+                if (!TryReadServers(boxes[serverIndex], out servers))
+                {
+                    MessageBox.Show("The number of servers must be a whole number from 1 to 200.");
+                    return;
+                }
+
+                stable = calc.GGC(arr.Mean, arr.Variance, svc.Mean, svc.Variance, servers);
+                if (stable)
+                {
+                    text += "Servers (c)            = " + calc.Servers + "\n";
+                    text += "Arrival mean E[A]      = " + arr.Mean.ToString("F4") + "\n";
+                    text += "Arrival variance       = " + arr.Variance.ToString("F4") + "\n";
+                    text += "Service mean E[S]      = " + svc.Mean.ToString("F4") + "\n";
+                    text += "Service variance       = " + svc.Variance.ToString("F4") + "\n";
+                    text += "Utilization per server = " + calc.Rho.ToString("F4") + "\n";
+                    text += "Idle proportion        = " + calc.Idle.ToString("F4") + "\n";
+                    text += "M/M/c baseline P0     = " + calc.P0.ToString("F4") + "\n";
+                    text += "M/M/c baseline P(wait)= " + calc.ProbWait.ToString("F4") + "\n";
+                    text += "Ca^2                   = " + calc.Ca2.ToString("F4") + "\n";
+                    text += "Cs^2                   = " + calc.Cs2.ToString("F4") + "\n";
+                }
+            }
             if (!stable)
             {
                 txtResult.Text = "System is unstable (rho >= 1). Please change the values.";
