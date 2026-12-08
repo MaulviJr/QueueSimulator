@@ -92,9 +92,6 @@
                     <TextBlock Text="Queue length over time (all lines together)" FontWeight="Bold" Margin="0,0,0,5" />
                     <Canvas x:Name="canQueue" Width="820" Height="260" Background="White" HorizontalAlignment="Left" Margin="0,0,0,15" />
 
-                    <TextBlock Text="Average waiting time as the simulation goes on" FontWeight="Bold" Margin="0,0,0,5" />
-                    <Canvas x:Name="canWait" Width="820" Height="260" Background="White" HorizontalAlignment="Left" Margin="0,0,0,15" />
-
                     <TextBlock Text="Utilization of each counter (share of the total service time) and their total" FontWeight="Bold" Margin="0,0,0,5" />
                     <Canvas x:Name="canUtil" Width="820" Height="260" Background="White" HorizontalAlignment="Left" Margin="0,0,0,15" />
 

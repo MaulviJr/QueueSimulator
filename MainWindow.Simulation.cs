@@ -32,7 +32,7 @@ namespace QueueingCalculator
             txtSimDuration.Text = "88";
         }
 
-        // Runs the simulation once: shows the result text, the customer table and all four graphs.
+        // Runs the simulation once: shows the result text, the customer table and all three graphs.
         private void btnRun_Click(object sender, RoutedEventArgs e)
         {
             SimSettings s = ReadSimSettings();
@@ -161,19 +161,6 @@ namespace QueueingCalculator
             }
             DrawLineChart(canQueue, queue, true, r.TotalTime, "Time (minutes)", "Customers in queue");
 
-            // Running average of the waiting time: after each customer starts service,
-            // the average wait of all customers who have started so far.
-            List<Point> avgWait = new List<Point>();
-            double sum = 0;
-            int count = 0;
-            foreach (Customer c in r.Customers)
-            {
-                sum += c.WaitingTime;
-                count++;
-                avgWait.Add(new Point(c.StartTime, sum / count));
-            }
-            DrawLineChart(canWait, avgWait, false, r.TotalTime, "Time (minutes)", "Average wait (min)");
-
             DrawBarChart(canUtil, r);
         }
 
@@ -254,7 +241,7 @@ namespace QueueingCalculator
             return step * magnitude;
         }
 
-        // Line graph or step graph. Used for "queue length" and "average wait".
+        // Line graph or step graph. Used for "queue length".
         void DrawLineChart(Canvas canvas, List<Point> pts, bool stepStyle, double xMax, string xLabel, string yLabel)
         {
             canvas.Children.Clear();

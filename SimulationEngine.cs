@@ -132,7 +132,7 @@ namespace QueueingCalculator
             // When a customer arrives he looks at all the lines and joins the SHORTEST one
             // (people waiting + the person being served). An idle counter has 0 people, so it is
             // chosen first. If two lines are equally short, the lowest-numbered counter wins
-            // (the rule from the lecture). After joining, the customer never changes line.
+            // . After joining, the customer never changes line.
             // Inside one line the service is first come, first served.
             //
             // endTimes[i] = end times of everybody who joined line i so far.

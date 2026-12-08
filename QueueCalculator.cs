@@ -16,6 +16,8 @@ namespace QueueingCalculator
         public int Servers = 1;
         public double P0;
         public double ProbWait;
+
+        public double a;
         public Customer AverageCustomer;
 
         void BuildAverageCustomer()
@@ -62,7 +64,7 @@ namespace QueueingCalculator
                 return false;
             }
 
-            double a = Lambda / Mu;      // offered load
+             a = Lambda / Mu;      // offered load
             double sum = 0;              // sum of a^n / n! for n = 0 .. c-1
             double term = 1;             // a^n / n!, built step by step so nothing overflows
 

@@ -468,6 +468,7 @@ namespace QueueingCalculator
                 {
                     text += "Servers (c)                  = " + calc.Servers + "\n";
                     text += "Utilization per server (rho) = " + calc.Rho.ToString("F4") + "\n";
+                    text += "Offered Load (a)             = " + calc.a.ToString("F4") + "\n";
                     text += "Idle proportion              = " + calc.Idle.ToString("F4") + "\n";
                     text += "P0 (system empty)            = " + calc.P0.ToString("F4") + "\n";
                     text += "P(customer waits)           = " + calc.ProbWait.ToString("F4") + "\n";
@@ -546,6 +547,7 @@ namespace QueueingCalculator
                     text += "Service variance       = " + svc.Variance.ToString("F4") + "\n";
                     text += "Service rate (mu)      = " + calc.Mu.ToString("F4") + "\n";
                     text += "Utilization per server = " + calc.Rho.ToString("F4") + "\n";
+                    text += "Offered Load (a)       = " + calc.a.ToString("F4") + "\n";
                     text += "Idle proportion        = " + calc.Idle.ToString("F4") + "\n";
                     text += "M/M/c baseline P0     = " + calc.P0.ToString("F4") + "\n";
                     text += "M/M/c baseline P(wait)= " + calc.ProbWait.ToString("F4") + "\n";
@@ -585,6 +587,7 @@ namespace QueueingCalculator
                     text += "Service mean E[S]      = " + svc.Mean.ToString("F4") + "\n";
                     text += "Service variance       = " + svc.Variance.ToString("F4") + "\n";
                     text += "Utilization per server = " + calc.Rho.ToString("F4") + "\n";
+                    text += "Offered Load (a)       = " + calc.a.ToString("F4") + "\n";
                     text += "Idle proportion        = " + calc.Idle.ToString("F4") + "\n";
                     text += "M/M/c baseline P0     = " + calc.P0.ToString("F4") + "\n";
                     text += "M/M/c baseline P(wait)= " + calc.ProbWait.ToString("F4") + "\n";
@@ -602,10 +605,10 @@ namespace QueueingCalculator
             text += "L                 = " + calc.L.ToString("F4") + "\n";
             text += "Wq                = " + calc.Wq.ToString("F4") + "\n";
             text += "W                 = " + calc.W.ToString("F4") + "\n\n";
-            text += "Average customer:\n";
-            text += "Waiting time    = " + calc.AverageCustomer.WaitingTime.ToString("F4") + "\n";
-            text += "Service time    = " + calc.AverageCustomer.ServiceTime.ToString("F4") + "\n";
-            text += "Turnaround time = " + calc.AverageCustomer.TurnaroundTime.ToString("F4");
+            // text += "Average customer:\n";
+            // text += "Waiting time    = " + calc.AverageCustomer.WaitingTime.ToString("F4") + "\n";
+            // text += "Service time    = " + calc.AverageCustomer.ServiceTime.ToString("F4") + "\n";
+            // text += "Turnaround time = " + calc.AverageCustomer.TurnaroundTime.ToString("F4");
 
             txtResult.Text = text;
         }
