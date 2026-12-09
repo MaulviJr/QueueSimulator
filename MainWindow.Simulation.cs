@@ -26,7 +26,7 @@ namespace QueueingCalculator
 
         private void btnPreset_Click(object sender, RoutedEventArgs e)
         {
-            txtSimLambda.Text = "1.29";
+            txtSimLambda.Text = "1.27";
             txtSimMean.Text = "2.73";
             txtSimServers.Text = "5";
             txtSimDuration.Text = "88";
@@ -115,7 +115,7 @@ namespace QueueingCalculator
             text += "Avg queue length Lq      = " + r.AvgQueueLength.ToString("F4") + "  (all lines together)\n";
             text += "Avg in system L          = " + r.AvgInSystem.ToString("F4") + "\n";
             text += "Longest total queue      = " + r.MaxQueue + "  (all lines together)\n";
-            text += "System utilization      = " + r.TotalUtilization.ToString("F4") + "  (busy time / (c x simulation time))";
+            // text += "System utilization      = " + r.TotalUtilization.ToString("F4") + "  (busy time / (c x simulation time))";
 
             bool ok = r.TotalUtilization <= 1.0 + 1e-9;
             foreach (double u in r.Utilization)
@@ -265,6 +265,8 @@ namespace QueueingCalculator
             {
                 yMax = 1;
             }
+            
+            // the yAxis values are rounded up to a nice value, so the top of the graph is not exactly yMax.
             double yStep = NiceStep(yMax, 5);
             yMax = Math.Ceiling(yMax / yStep - 1e-9) * yStep;
 
@@ -395,8 +397,9 @@ namespace QueueingCalculator
             double right = 20;
             double top = 10;
             double bottom = 40;
-
+            // by default xaml canvas height is 200, here we get around 210px
             canvas.Height = top + c * (laneH + gap) + bottom;
+            // width of area where time is drawn
             double pw = canvas.Width - left - right;
             double axisY = top + c * (laneH + gap);
 

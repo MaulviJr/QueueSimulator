@@ -31,7 +31,7 @@ namespace QueueingCalculator
         public int[] Served;                // per counter
         public double[] Utilization;        // per counter = busy time / total time (busy % of the clock)
         public double[] ShareOfWork;        // per counter = its service time / service time of ALL counters
-                                            // (the professor's utilization: always adds up to 1)
+                                            // (the utilization: always adds up to 1)
         public double TotalUtilization;     // total busy time / (c x total time)
 
         public double AvgInterArrival;
@@ -54,17 +54,17 @@ namespace QueueingCalculator
 
         // Cumulative Poisson table with the given mean. Built until it reaches (almost) 1.
         // This is the "Cumulative probability" column of the class table.
-        static List<double> PoissonTable(double mean)
+        static List<double> PoissonTable(double lambda)
         {
             List<double> cum = new List<double>();
-            double p = Math.Exp(-mean);      // P(0)
+            double p = Math.Exp(-lambda);      // P(0)
             double sum = 0;
 
             for (int k = 0; k < 2000; k++)
             {
                 if (k > 0)
                 {
-                    p = p * mean / k;        // P(k) = P(k-1) * mean / k  (no factorial overflow)
+                    p = p * lambda / k;        // P(k) = P(k-1) * lambda / k  (no factorial overflow)
                 }
                 sum += p;
                 cum.Add(sum);
@@ -77,7 +77,8 @@ namespace QueueingCalculator
         }
 
         // Roll the dice: first row whose cumulative probability is >= RAND() (the "lookup").
-        static int PoissonGap(List<double> table, Random rng)
+        // The row number k is the number of customers arriving in this minute.
+        static int PoissonCount(List<double> table, Random rng)
         {
             double u = rng.NextDouble();
             for (int k = 0; k < table.Count; k++)
@@ -105,27 +106,34 @@ namespace QueueingCalculator
             r.Servers = c;
 
             // STEP 1: generate the customers (arrival time and service time).
-            // Customer 1 arrives at time 0, as in the class example.
-            double meanGap = 1 / s.ArrivalRate;
-            List<double> table = PoissonTable(meanGap);
+            // For every minute we draw how many customers arrive (Poisson with lambda = arrival rate,
+            // used directly). Each of them gets a random service time.
+            // Customer 1 arrives at time 0, as in the class example, so minute 0 always has at least one.
+            List<double> table = PoissonTable(s.ArrivalRate);
 
-            double t = 0;
             int id = 1;
-            while (t <= s.Duration)
+            for (int minute = 0; minute < s.Duration; minute++)
             {
-                // service time in whole minutes, like ROUND(...,0) in Excel
-                double service = Math.Round(ExpTime(s.MeanService, rng), MidpointRounding.AwayFromZero);
+                int arrivals = PoissonCount(table, rng);
+                if (minute == 0 && arrivals == 0)
+                {
+                    arrivals = 1;
+                }
 
-                Customer cust = new Customer();
-                cust.Id = id;
-                cust.Stream = "Normal";
-                cust.ArrivalTime = t;
-                cust.ServiceTime = service;
-                cust.Outcome = "Purchased";
-                r.Customers.Add(cust);
-                id++;
+                for (int j = 0; j < arrivals; j++)
+                {
+                    // service time in whole minutes, like ROUND(...,0) in Excel
+                    double service = Math.Round(ExpTime(s.MeanService, rng), MidpointRounding.AwayFromZero);
 
-                t += PoissonGap(table, rng);     // gap to the next arrival, from the Poisson table
+                    Customer cust = new Customer();
+                    cust.Id = id;
+                    cust.Stream = "Normal";
+                    cust.ArrivalTime = minute;
+                    cust.ServiceTime = service;
+                    cust.Outcome = "Purchased";
+                    r.Customers.Add(cust);
+                    id++;
+                }
             }
 
             // STEP 2: every counter has its OWN line (like in the shop).
