@@ -106,34 +106,27 @@ namespace QueueingCalculator
             r.Servers = c;
 
             // STEP 1: generate the customers (arrival time and service time).
-            // For every minute we draw how many customers arrive (Poisson with lambda = arrival rate,
-            // used directly). Each of them gets a random service time.
-            // Customer 1 arrives at time 0, as in the class example, so minute 0 always has at least one.
+            // Customer 1 arrives at time 0, as in the class example.
+            // The gap to the next arrival comes from the cumulative Poisson table (lookup on RAND()),
+            // and the arrival time is the running sum of the gaps.
             List<double> table = PoissonTable(s.ArrivalRate);
 
+            double t = 0;
             int id = 1;
-            for (int minute = 0; minute < s.Duration; minute++)
+            while (t <= s.Duration)
             {
-                int arrivals = PoissonCount(table, rng);
-                if (minute == 0 && arrivals == 0)
-                {
-                    arrivals = 1;
-                }
+                double service = Math.Round(ExpTime(s.MeanService, rng), MidpointRounding.AwayFromZero);
 
-                for (int j = 0; j < arrivals; j++)
-                {
-                    // service time in whole minutes, like ROUND(...,0) in Excel
-                    double service = Math.Round(ExpTime(s.MeanService, rng), MidpointRounding.AwayFromZero);
+                Customer cust = new Customer();
+                cust.Id = id;
+                cust.Stream = "Normal";
+                cust.ArrivalTime = t;
+                cust.ServiceTime = service;
+                cust.Outcome = "Purchased";
+                r.Customers.Add(cust);
+                id++;
 
-                    Customer cust = new Customer();
-                    cust.Id = id;
-                    cust.Stream = "Normal";
-                    cust.ArrivalTime = minute;
-                    cust.ServiceTime = service;
-                    cust.Outcome = "Purchased";
-                    r.Customers.Add(cust);
-                    id++;
-                }
+                t += PoissonCount(table, rng);   // gap in minutes (lookup), same as the sheet
             }
 
             // STEP 2: every counter has its OWN line (like in the shop).
