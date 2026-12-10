@@ -125,6 +125,10 @@ All models need rho < 1 to be stable.
 
 The "Average customer" section shows the waiting time (Wq), service time (1/mu) and turnaround time (W) of an average customer.
 
+## Simulation
+
+The Simulation tab no longer asks for a run duration. It generates one customer per row in the Poisson cumulative-probability table and stops when the cumulative probability reaches 1. The elapsed simulation time is still reported as a result.
+
 ## How the code is organized
 
 The window has five generic input slots (`lbl1/txt1` to `lbl5/txt5`). `ShowFields()` relabels, shows or hides and clears them depending on the selected model, distributions and input mode. `btnCalculate_Click` reads and validates the boxes, calls the matching method in `QueueCalculator`, and prints the result.

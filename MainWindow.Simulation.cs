@@ -29,7 +29,6 @@ namespace QueueingCalculator
             txtSimLambda.Text = "1.27";
             txtSimMean.Text = "2.73";
             txtSimServers.Text = "5";
-            txtSimDuration.Text = "88";
         }
 
         // Runs the simulation once: shows the result text, the customer table and all three graphs.
@@ -54,13 +53,12 @@ namespace QueueingCalculator
         SimSettings ReadSimSettings()
         {
             double lambda;
-            double mean;
-            double duration;
+            double Mew;
             int servers;
 
-            if (!TryRead(txtSimLambda, false, out lambda) || !TryRead(txtSimMean, false, out mean))
+            if (!TryRead(txtSimLambda, false, out lambda) || !TryRead(txtSimMean, false, out Mew))
             {
-                MessageBox.Show("Arrival rate and mean service time must be numbers above 0.");
+                MessageBox.Show("Arrival rate and Mew mean service time must be numbers above 0.");
                 return null;
             }
             if (!TryReadServers(txtSimServers, out servers) || servers > 30)
@@ -68,31 +66,10 @@ namespace QueueingCalculator
                 MessageBox.Show("The number of counters must be a whole number from 1 to 30.");
                 return null;
             }
-            if (!TryRead(txtSimDuration, false, out duration))
-            {
-                MessageBox.Show("Simulation length must be a number above 0.");
-                return null;
-            }
-            if (lambda * duration > 5000)
-            {
-                MessageBox.Show("That would create more than about 5000 customers. Use a shorter length or a lower arrival rate.");
-                return null;
-            }
-
-            // First test of every queue: it must be stable.
-            // lambda is for the whole shop, so each counter gets about lambda / c of the customers.
-            double rho = lambda * mean / servers;
-            if (rho >= 1)
-            {
-                MessageBox.Show("System is unstable: rho = " + rho.ToString("F4") + " (must be below 1). Please change the values.");
-                return null;
-            }
-
             SimSettings s = new SimSettings();
             s.ArrivalRate = lambda;
-            s.MeanService = mean;
+            s.MeanServiceMew = Mew;
             s.Servers = servers;
-            s.Duration = duration;
             return s;
         }
 
@@ -104,6 +81,13 @@ namespace QueueingCalculator
         {
             int n = r.Customers.Count;
             string text = "";
+            double rho = s.ArrivalRate  / (s.Servers* s.MeanServiceMew);
+
+            if (rho >= 1.0)
+            {
+                text += "WARNING: rho = " + rho.ToString("F4")
+                    + " (must be below 1 for stability). Simulation continues; results are for this finite run.\n\n";
+            }
 
             text += "Customers arrived        = " + n + "\n";
             text += "Simulation time          = " + r.TotalTime.ToString("F2") + " min (first start to last end)\n";
@@ -115,7 +99,7 @@ namespace QueueingCalculator
             text += "Avg queue length Lq      = " + r.AvgQueueLength.ToString("F4") + "  (all lines together)\n";
             text += "Avg in system L          = " + r.AvgInSystem.ToString("F4") + "\n";
             text += "Longest total queue      = " + r.MaxQueue + "  (all lines together)\n";
-            // text += "System utilization      = " + r.TotalUtilization.ToString("F4") + "  (busy time / (c x simulation time))";
+           
 
             bool ok = r.TotalUtilization <= 1.0 + 1e-9;
             foreach (double u in r.Utilization)

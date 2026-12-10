@@ -51,7 +51,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                 <StackPanel Margin="20">
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
-                               Text="Multi-counter simulation, like the real shop: every counter has its OWN line (first come, first served inside each line). A new customer joins the line with the fewest people (waiting + being served); an idle counter counts as 0 people, and if lines are equal the lowest-numbered counter is used. Customers do not change line afterwards. Use minutes everywhere." />
+                               Text="Multi-counter simulation, like the real shop: every counter has its OWN line (first come, first served inside each line). A new customer joins the line with the fewest people (waiting + being served); an idle counter counts as 0 people, and if lines are equal the lowest-numbered counter is used. Customers do not change line afterwards. The run generates one customer per Poisson cumulative-probability row until CP reaches 1. Use minutes everywhere." />
                     <Button x:Name="btnPreset" Content="Load Carrefour values" Padding="6"
                             Margin="0,0,0,10" Click="btnPreset_Click" />
 
@@ -64,20 +64,16 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Text="Arrival rate of the WHOLE shop (customers per minute)" Margin="0,5,0,0" />
                         <TextBox x:Name="txtSimLambda" Grid.Row="0" Grid.Column="1" Text="1.29" Margin="0,2,8,2" />
 
-                        <TextBlock Grid.Row="1" Text="Mean service time per customer (minutes), all counters combined" Margin="0,5,0,0" />
+                        <TextBlock Grid.Row="1" Text="Mew - Mean service time per customer (minutes), all counters combined" Margin="0,5,0,0" />
                         <TextBox x:Name="txtSimMean" Grid.Row="1" Grid.Column="1" Text="2.73" Margin="0,2,8,2" />
 
                         <TextBlock Grid.Row="2" Text="Number of counters c (1 to 30), one line each" Margin="0,5,0,0" />
                         <TextBox x:Name="txtSimServers" Grid.Row="2" Grid.Column="1" Text="5" Margin="0,2,8,2" />
-
-                        <TextBlock Grid.Row="3" Text="Simulation length (minutes of arrivals)" Margin="0,5,0,0" />
-                        <TextBox x:Name="txtSimDuration" Grid.Row="3" Grid.Column="1" Text="88" Margin="0,2,8,2" />
 
                     </Grid>
 
@@ -107,7 +103,6 @@
                             <DataGridTextColumn Header="End" Binding="{Binding EndTime, StringFormat=F2}" />
                             <DataGridTextColumn Header="Wait" Binding="{Binding WaitingTime, StringFormat=F2}" />
                             <DataGridTextColumn Header="Turnaround" Binding="{Binding TurnaroundTime, StringFormat=F2}" />
-                            <DataGridTextColumn Header="Outcome" Binding="{Binding Outcome}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

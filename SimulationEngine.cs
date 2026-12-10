@@ -8,9 +8,8 @@ namespace QueueingCalculator
     public class SimSettings
     {
         public double ArrivalRate;       // customers per minute for the WHOLE shop (lambda)
-        public double MeanService;       // minutes per customer, pooled over all counters (1 / mu)
+        public double MeanServiceMew;       // minutes per customer, pooled over all counters (1 / mu)
         public int Servers = 1;          // number of counters (c), each with its OWN queue
-        public double Duration = 88;     // customers keep arriving until this time (minutes)
     }
 
     // One point of a step graph (the value holds from Time until the next point).
@@ -50,9 +49,11 @@ namespace QueueingCalculator
 
     public static class SimulationEngine
     {
+        const double CumulativeProbabilityTolerance = 1e-10;
+
         // ---------- random number generation (the "dice") ----------
 
-        // Cumulative Poisson table with the given mean. Built until it reaches (almost) 1.
+        // Cumulative Poisson table with the given mean. Values within the tolerance of 1 are 1.
         // This is the "Cumulative probability" column of the class table.
         static List<double> PoissonTable(double lambda)
         {
@@ -68,8 +69,9 @@ namespace QueueingCalculator
                 }
                 sum += p;
                 cum.Add(sum);
-                if (sum >= 0.999999)
+                if (sum >= 1.0 - CumulativeProbabilityTolerance)
                 {
+                    cum[cum.Count - 1] = 1.0;
                     break;
                 }
             }
@@ -113,9 +115,11 @@ namespace QueueingCalculator
 
             double t = 0;
             int id = 1;
-            while (t <= s.Duration)
+            // CP rows are indexed from x = 0, so the highest x is one less than the row count.
+            int customerCount = Math.Max(1, table.Count - 1);
+            for (int i = 0; i < customerCount; i++)
             {
-                double service = Math.Round(ExpTime(s.MeanService, rng), MidpointRounding.AwayFromZero);
+                double service = Math.Round(ExpTime(s.MeanServiceMew, rng), MidpointRounding.AwayFromZero);
 
                 Customer cust = new Customer();
                 cust.Id = id;
